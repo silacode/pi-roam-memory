@@ -2,6 +2,7 @@
   "name": "pi-roam-memory",
   "version": "0.2.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": ["pi-roam-plugin", "obsidian", "memory"],
   "type": "module",
   "engines": {

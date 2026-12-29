@@ -77,3 +77,7 @@ Journaling, automatic memory extraction and selective recall can be disabled ind
 🚧 **Early access — under active development.**
 
 Features and behavior may change. Back up your vault regularly.
+
+## License
+
+[MIT + No Capture (MITNC-1.1)](LICENSE) — source-available, not OSI-approved open source.
