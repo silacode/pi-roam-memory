@@ -186,9 +186,12 @@ export class Service {
       cfg = this.#settings;
     if (!engine || !this.#owner || event.person !== this.#owner || !this.online || !authorized()) return "";
     // Older workers accept plain text. Only the memory part belongs in history.
-    const reply = (timing: string, memory = "") =>
-      event.structured ? JSON.stringify({ timing, memory }) : [timing, memory].filter(Boolean).join("\n");
     const p = event.project;
+    // A /memory command can return feedback even when it just disabled memory.
+    const reply = (timing: string, memory = "") =>
+      event.structured
+        ? JSON.stringify({ timing, memory, available: scopes(cfg, session, p).length > 0 })
+        : [timing, memory].filter(Boolean).join("\n");
     const cmd = event.kind === "recall" ? commandOf(event.user) : null;
     if (cmd?.[1].toLowerCase() === "memory") {
       const mode = cmd[2]?.trim().toLowerCase();

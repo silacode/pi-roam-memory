@@ -219,6 +219,9 @@ test(
         assert.equal((await h.ask("Where is my telescope?", ctx)).status, "done");
         assert.deepEqual(relevance, ["Bearer fixture-one"]);
         assert.match(injected, /telescope is on the balcony/);
+        assert.doesNotMatch(injected, /## Personal Memory/);
+        assert.equal(afterTool.match(/## Personal Memory/g)?.length, 1);
+        assert.match(h.sections().get("silacode_memory") ?? "", /Recall silently/);
         assert.deepEqual(states, [{ user: "Where is my telescope?", recent: prior }]);
         assert.equal(
           afterTool.split("telescope is on the balcony").length,
@@ -232,6 +235,11 @@ test(
           },
         ]);
         assert.equal((await h.ask("Can you remind me where the telescope is?", ctx)).status, "done");
+        assert.equal(next.match(/## Personal Memory/g)?.length, 1);
+        const conversation = await (await h.harness(ctx)).durable.root(ctx);
+        const history = JSON.stringify((await conversation.context(ctx)).entries);
+        assert.match(history, /telescope is on the balcony/);
+        assert.doesNotMatch(history, /## Personal Memory/);
         assert.equal(states.length, 2);
         assert.equal(states[1].recent.at(-1), "Where is my telescope?");
         assert.equal(

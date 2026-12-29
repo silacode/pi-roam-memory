@@ -41,6 +41,7 @@ test(
               vault: s.home,
               memoryTools,
               autoRecall: false,
+              temporal: false,
               capture: false,
               journal: false,
             });
@@ -86,9 +87,15 @@ test(
           return JSON.parse(result.text.slice(result.text.indexOf("{")));
         }
 
+        // The system instruction is independent of recall, timing and tool calls.
+        const behavior = () => h.sections().get("silacode_memory");
+        await say("Hello");
+        assert.match(behavior() ?? "", /^## Personal Memory\n/);
+        assert.ok(behavior()?.endsWith("Memory should inform the response, not become the response."));
         await say("/remember Clifftop telescope");
         await say("/remember Tripod for [[Clifftop telescope]]");
         const first = await script(search);
+        assert.ok(behavior());
         assert.equal(first.nextOffset, 1, JSON.stringify(first));
         assert.equal(first.items.length, 1);
         const pages = await script(`
@@ -128,16 +135,22 @@ test(
         const denied = { error: "Memory tools unavailable" };
         // A newer non-person input cannot fall back to the last owner's message.
         assert.deepEqual(await script(search, true), denied);
+        assert.equal(behavior(), undefined);
         await say("/memory temporary");
+        assert.equal(behavior(), undefined);
         assert.deepEqual(await script(search), denied);
+        assert.equal(behavior(), undefined);
         await say("/memory resume");
+        assert.ok(behavior());
         assert.deepEqual(await script(search), first);
         await configure(false);
         assert.deepEqual(await script(search), denied);
+        assert.ok(behavior());
         await configure(true);
         assert.deepEqual(await script(search), first);
         await person(s, { name: "Guest", in: [h.session] }, ctx);
         assert.deepEqual(await script(search), denied);
+        assert.equal(behavior(), undefined);
         assert.deepEqual(h.errors, []);
         assert.deepEqual(s.errors, []);
       } finally {
